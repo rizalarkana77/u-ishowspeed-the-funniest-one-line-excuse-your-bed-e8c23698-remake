@@ -14,14 +14,22 @@ CEILING = 280
 
 
 def gate(line: str) -> str:
-    """Reject anything that is not a single line under the ceiling."""
-    if not line.strip():
+    """Reject anything that is not a single line under the ceiling.
+
+    The bed only accepts one calm sentence: no blanks, no line
+    breaks, nothing longer than the ceiling, and the sculpture
+    itself must be named so the excuse keeps its angle.
+    """
+    cleaned = line.strip()
+    if not cleaned:
         raise ValueError("blank excuse, the bed insists on words")
-    if "\n" in line or "\r" in line:
+    if "\n" in cleaned or "\r" in cleaned:
         raise ValueError("the excuse must fit on one line")
-    if len(line) > CEILING:
-        raise ValueError(f"{len(line)} chars beats the {CEILING} ceiling")
-    return line
+    if len(cleaned) > CEILING:
+        raise ValueError(f"{len(cleaned)} chars beats the {CEILING} ceiling")
+    if "dent" not in cleaned:
+        raise ValueError("the excuse must mention the dent")
+    return cleaned
 
 
 def deliver(line: str) -> Path:
@@ -34,8 +42,9 @@ def deliver(line: str) -> Path:
 
 
 def main() -> None:
-    placed = deliver(gate(LINE))
-    print(f"bed excuse saved to {placed.name} ({len(LINE)} chars)")
+    checked = gate(LINE)
+    placed = deliver(checked)
+    print(f"bed excuse saved to {placed.name} ({len(checked)} chars, gate ok)")
 
 
 if __name__ == "__main__":
